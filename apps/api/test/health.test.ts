@@ -11,7 +11,11 @@ describe("health endpoints", () => {
     "checks database connectivity at %s",
     async (url) => {
       const checkDatabase = vi.fn().mockResolvedValue(undefined);
-      const app = await buildApp({ checkDatabase, currencyCode: "USD" });
+      const app = await buildApp({
+        checkDatabase,
+        currencyCode: "USD",
+        logger: false,
+      });
 
       const response = await app.inject({ method: "GET", url });
 
@@ -26,6 +30,7 @@ describe("health endpoints", () => {
     const app = await buildApp({
       checkDatabase: vi.fn().mockRejectedValue(new Error("connection refused")),
       currencyCode: "USD",
+      logger: false,
     });
 
     const response = await app.inject({
@@ -42,6 +47,7 @@ describe("health endpoints", () => {
     const app = await buildApp({
       checkDatabase: vi.fn(),
       currencyCode: "EUR",
+      logger: false,
     });
 
     const response = await app.inject({

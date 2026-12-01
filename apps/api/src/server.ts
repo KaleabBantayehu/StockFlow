@@ -14,6 +14,7 @@ async function start() {
   const app = await buildApp({
     checkDatabase: () => db.execute(sql`SELECT 1`),
     currencyCode: config.currencyCode,
+    db,
     production: config.nodeEnv === "production",
   });
 
