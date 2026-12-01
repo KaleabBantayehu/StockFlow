@@ -13,6 +13,11 @@ Build the SRS scope as a small, maintainable modular monolith. Use PostgreSQL as
 ```text
 apps/
   web/                 React + Vite user interface
+    src/
+      components/      Layout, shared presentation, and item/movement/archive dialogs
+      pages/           Dashboard, inventory, and movement history
+      theme.ts         MUI theme configuration
+      App.tsx          Providers, routes, and app-level notifications
   api/                 Fastify HTTP server and business services
 packages/
   contracts/           Shared TypeBox API DTO schemas and inferred types
@@ -25,16 +30,18 @@ Use npm workspaces, strict TypeScript, ESLint, and Prettier. The web application
 
 ## 3. Component responsibilities
 
-- **Web (`apps/web`):** React Router pages for inventory, movement history, and dashboard; MUI components; React Hook Form; TanStack Query for server state, loading/error states, and cache invalidation after writes. UI validation is for usability only.
+- **Web (`apps/web`):** `App.tsx` owns React Router, TanStack Query, theme, and Snackbar providers. `pages/` contains dashboard, inventory, and movement-history screens; `components/` contains responsive layout, shared presentation, and item, movement, and archive dialogs; `theme.ts` defines MUI styling. TanStack Query handles server state and invalidation after writes. Forms provide usability validation while API validation remains authoritative.
 - **API routes (`apps/api`):** Fastify route schemas, parsing, response serialization, and mapping known domain failures to HTTP status/error codes. Routes do not contain stock arithmetic.
 - **Services:** item create/update/archive, movement recording, list/filter, and dashboard business rules. `recordMovement` is the only application path that changes stock.
 - **Repositories:** Drizzle queries and migrations. Use parameterized SQL inside Drizzle transactions for conditional balance updates; keep the transaction and movement insert on the same connection.
 - **PostgreSQL:** persistent source for items and immutable movement rows; enforces primary/foreign keys, valid units/types, positive movement amounts, non-negative quantity, and exact numeric storage.
 - **Contracts (`packages/contracts`):** public request/response DTO schemas and shared constants. It contains no database models or secrets.
 
+The frontend calls the routes listed in the [API specification](../api/api-specification.md): `GET /api/v1/config`, `GET /api/v1/dashboard`, item list/create/read/update/archive routes under `/api/v1/items`, `POST /api/v1/items/{id}/movements`, and `GET /api/v1/movements`. Service readiness is available at `/api/v1/health` (and `/health`).
+
 ## 4. Contracts and validation
 
-The shared TypeBox schemas define API DTOs, not Drizzle table rows. Fastify uses these schemas for server-side validation and OpenAPI generation; the web app may use the same compatible request schemas through the React Hook Form TypeBox resolver. Keep create, update, movement, and response schemas distinct because their fields and semantics differ.
+The shared TypeBox schemas define API DTOs, not Drizzle table rows. Fastify uses these schemas for server-side validation and OpenAPI generation. The web app uses form-level validation for usability and displays API field errors; the server remains authoritative. Keep create, update, movement, and response schemas distinct because their fields and semantics differ.
 
 - Set `additionalProperties: false` for request objects. Do not silently strip invalid fields.
 - The item update schema permits only name, category, minimum stock, and unit cost. The API explicitly rejects `unit` and `quantity` with an immutable-field validation error; the repository uses an explicit update allowlist that excludes both.
