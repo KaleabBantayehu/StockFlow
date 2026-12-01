@@ -1,31 +1,45 @@
-# Inventory Management System
+# StockFlow
 
 A product-oriented inventory management MVP for tracking items, stock movements, current stock health, and inventory value. The initial requirements come from the technical assessment in `assessment-reference/`; that assessment is a stakeholder reference, not the product's name or identity.
 
-## Current stage
+## Project status
 
-Stages 1 (Product Requirements), 2 (Domain & Database Design), and 3 (Architecture & API Specification) have been reviewed and approved. Stage 3 is complete and ready for implementation; no application has been initialized and implementation has not started.
+Stages 1 (Product Requirements), 2 (Domain & Database Design), and 3 (Architecture & API Specification) are approved. Pass 1 (Foundation Implementation) is complete: the monorepo, database, health-check API, shared contracts, and minimal web shell are runnable. Inventory features are not implemented yet.
 
-## Workspace
+## Workspace layout
 
-- `assessment-reference/` — original assessment document
-- `docs/requirements/srs.md` — product scope and testable requirements
-- `docs/design/database-design.md` — domain model and approved PostgreSQL design
-- `docs/design/architecture.md` — approved application architecture and technology stack
-- `docs/api/api-specification.md` — v1 REST API contract
-- `docs/decisions/decisions.md` — significant decisions and their status
-- `AGENTS.md` — project-specific working instructions
+- `apps/web/` — React, Vite, and TypeScript frontend
+- `apps/api/` — Fastify API, Drizzle schema, and PostgreSQL migrations
+- `packages/contracts/` — shared TypeBox API contracts
+- `docs/` — approved requirements, design, API specification, and decisions
 
-## Reading order
+## Prerequisites
 
-1. `AGENTS.md`
-2. `assessment-reference/Elqar_Technical_Assessment_TypeScript.pdf`
-3. `docs/requirements/srs.md`
-4. `docs/design/database-design.md`
-5. `docs/design/architecture.md`
-6. `docs/api/api-specification.md`
-7. `docs/decisions/decisions.md`
+- Node.js 22.12 or later and npm
+- Docker Desktop with Docker Compose
 
-## Future workflow
+## Local setup
 
-Begin implementation only when explicitly authorized. Work incrementally from the approved specifications, keep documents and code consistent, and verify each change with the smallest relevant checks. TypeScript is required for both frontend and backend. Follow the setup and run instructions that will be added when an application exists; this repository does not yet contain runnable software.
+1. Copy `.env.example` to `.env`.
+2. Install dependencies: `npm install`
+3. Start PostgreSQL: `npm run db:up`
+4. Generate the initial migration if needed: `npm run db:generate`
+5. Apply migrations: `npm run db:migrate`
+6. Start the API and web development servers: `npm run dev`
+
+The API listens at `http://127.0.0.1:3000`; readiness is available at `http://127.0.0.1:3000/health` and `http://127.0.0.1:3000/api/v1/health`. The Vite frontend is at `http://127.0.0.1:5173` and proxies API requests to the backend. Its shell reports whether the API can reach PostgreSQL. Compose publishes PostgreSQL on host port `5433` by default (container port `5432`) to avoid colliding with an existing local PostgreSQL service; change `POSTGRES_PORT` and `DATABASE_URL` together if needed.
+
+To stop the local database without deleting its data, run `npm run db:down`. The Compose volume persists across restarts. To remove local database data, use `docker compose down --volumes` only when you intentionally want to reset the development database.
+
+## Checks and production build
+
+- `npm run typecheck` — TypeScript checks for all workspaces
+- `npm run lint` — ESLint
+- `npm run format:check` — Prettier check for application and configuration files
+- `npm test` — focused API health endpoint tests
+- `npm run build` — build contracts, API, and frontend
+- `npm start` — run the built API (build first); in production mode it also serves `apps/web/dist`
+
+`DATABASE_URL` is required. `CURRENCY_CODE` defaults to `USD`; `HOST`, `PORT`, and `NODE_ENV` default to `127.0.0.1`, `3000`, and `development`. The no-auth v1 service must remain behind a private or trusted access boundary.
+
+The original assessment and approved specifications are documented under `assessment-reference/` and `docs/`. Read `AGENTS.md` and the requirements/design/API/decision documents before making product changes.

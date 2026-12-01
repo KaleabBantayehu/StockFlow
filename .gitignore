@@ -1,1 +1,16 @@
 assessment-reference/*
+
+# Local environment and dependencies
+.env
+.env.*
+!.env.example
+node_modules/
+
+# Build and test output
+dist/
+coverage/
+.vite/
+
+# Local editor and OS files
+.DS_Store
+Thumbs.db

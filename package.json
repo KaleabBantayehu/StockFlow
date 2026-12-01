@@ -1,0 +1,42 @@
+{
+  "name": "stockflow",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "apps/api",
+    "apps/web",
+    "packages/contracts"
+  ],
+  "scripts": {
+    "predev": "npm run build --workspace @stockflow/contracts",
+    "dev": "concurrently -k -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm run dev --workspace @stockflow/api",
+    "dev:web": "npm run dev --workspace @stockflow/web",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "db:generate": "npm run db:generate --workspace @stockflow/api",
+    "db:migrate": "npm run db:migrate --workspace @stockflow/api",
+    "typecheck": "npm run typecheck --workspace @stockflow/contracts && npm run build --workspace @stockflow/contracts && npm run typecheck --workspace @stockflow/api && npm run typecheck --workspace @stockflow/web",
+    "lint": "eslint .",
+    "format": "prettier --write \"apps/**/*.{ts,tsx,js,json,css,html}\" \"packages/**/*.{ts,tsx,js,json}\" \"*.{json,js,mjs,yml,yaml}\"",
+    "format:check": "prettier --check \"apps/**/*.{ts,tsx,js,json,css,html}\" \"packages/**/*.{ts,tsx,js,json}\" \"*.{json,js,mjs,yml,yaml}\"",
+    "pretest": "npm run build --workspace @stockflow/contracts",
+    "test": "npm run test --workspace @stockflow/api",
+    "build": "npm run build --workspace @stockflow/contracts && npm run build --workspace @stockflow/api && npm run build --workspace @stockflow/web",
+    "start": "npm run start --workspace @stockflow/api"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.34.0",
+    "@types/node": "^22.18.0",
+    "concurrently": "^9.2.0",
+    "eslint": "^9.34.0",
+    "globals": "^16.3.0",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.2",
+    "typescript-eslint": "^8.41.0"
+  }
+}

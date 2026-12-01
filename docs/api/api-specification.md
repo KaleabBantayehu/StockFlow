@@ -6,7 +6,7 @@
 
 ## 1. Conventions
 
-- Product routes are rooted at `/api/v1`; `GET /health` is an unversioned service readiness endpoint.
+- Product routes are rooted at `/api/v1`; `GET /health` is an unversioned service readiness endpoint. The foundation also supports `GET /api/v1/health` as an alias with the same response.
 - Requests and responses are JSON DTOs, never raw database rows.
 - IDs are positive JSON integers. Timestamps are ISO-8601 UTC strings (for example `2026-12-01T06:30:00.000Z`).
 - Decimal values are JSON strings, never JSON numbers. Use plain base-10 notation without exponent. Quantities, minimum stock, and movement amount have at most three decimal places for continuous units; discrete units require whole-number values. Unit cost is non-negative with at most two decimal places. Enforce database bounds described in the [database design](../design/database-design.md).
@@ -100,7 +100,7 @@ For quantity-dependent validation, the API loads the item's immutable unit. `PIE
 
 | Method and path | Purpose | Success | Errors |
 |---|---|---|---|
-| `GET /health` | Readiness check including a lightweight database query; reveals no config or connection details | `200 { "status": "ok" }` | `503 { "status": "unavailable" }` |
+| `GET /health`, `GET /api/v1/health` | Readiness check including a lightweight database query; reveals no config or connection details | `200 { "status": "ok" }` | `503 { "status": "unavailable" }` |
 
 ### Public deployment configuration
 

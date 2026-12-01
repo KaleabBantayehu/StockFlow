@@ -102,7 +102,7 @@ Runtime configuration:
 | `PORT` | HTTP port | `3000` |
 | `NODE_ENV` | Runtime mode | `development` locally |
 
-Fail startup for missing/invalid required configuration. Never include `DATABASE_URL` in client bundles or logs. `GET /health` checks service readiness, including a lightweight database query, and returns no configuration or database details.
+Fail startup for missing/invalid required configuration. Never include `DATABASE_URL` in client bundles or logs. `GET /health` checks service readiness, including a lightweight database query, and returns no configuration or database details. The foundation also exposes the same readiness response at `GET /api/v1/health` for the frontend connection check.
 
 There is no application authentication. Deploy only behind a private network or trusted hosting access control; do not expose write endpoints directly to the public internet. Use HTTPS at the trusted boundary, restrict database network access, and use a runtime database role with only required permissions. CORS is not an access-control mechanism.
 
