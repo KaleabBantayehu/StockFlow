@@ -1,54 +1,41 @@
-import { useQuery } from "@tanstack/react-query";
-import {
-  Alert,
-  CircularProgress,
-  Container,
-  Paper,
-  Stack,
-  Typography,
-} from "@mui/material";
-import { getHealth } from "./api.js";
-
+import { useState } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { CssBaseline, Snackbar, ThemeProvider } from "@mui/material";
+import { theme } from "./theme.js";
+import { Layout } from "./components/Layout.js";
+import { DashboardPage } from "./pages/DashboardPage.js";
+import { HistoryPage } from "./pages/HistoryPage.js";
+import { InventoryPage } from "./pages/InventoryPage.js";
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+});
 export function App() {
-  const health = useQuery({
-    queryKey: ["health"],
-    queryFn: getHealth,
-    retry: false,
-  });
-
+  const [notice, setNotice] = useState("");
   return (
-    <Container maxWidth="sm" sx={{ py: { xs: 6, sm: 10 } }}>
-      <Stack spacing={3}>
-        <Stack spacing={0.5}>
-          <Typography variant="h3" component="h1" fontWeight={700}>
-            StockFlow
-          </Typography>
-          <Typography color="text.secondary">
-            Inventory management foundation
-          </Typography>
-        </Stack>
-        <Paper variant="outlined" sx={{ p: 3 }}>
-          <Stack spacing={2}>
-            <Typography variant="h6" component="h2">
-              Service connection
-            </Typography>
-            {health.isPending ? (
-              <Stack direction="row" spacing={1.5} alignItems="center">
-                <CircularProgress size={20} aria-label="Checking connection" />
-                <Typography>Checking API and database…</Typography>
-              </Stack>
-            ) : health.isError ? (
-              <Alert severity="error">
-                Backend or database is unavailable. {health.error.message}
-              </Alert>
-            ) : (
-              <Alert severity="success">
-                API is ready and the database connection is healthy.
-              </Alert>
-            )}
-          </Stack>
-        </Paper>
-      </Stack>
-    </Container>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route path="/" element={<DashboardPage />} />
+              <Route
+                path="/inventory"
+                element={<InventoryPage onNotify={setNotice} />}
+              />
+              <Route path="/movements" element={<HistoryPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Route>
+          </Routes>
+          <Snackbar
+            open={!!notice}
+            autoHideDuration={5000}
+            onClose={() => setNotice("")}
+            message={notice}
+          />
+        </BrowserRouter>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }
