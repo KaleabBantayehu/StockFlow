@@ -24,7 +24,10 @@ export function App() {
                 path="/inventory"
                 element={<InventoryPage onNotify={setNotice} />}
               />
-              <Route path="/movements" element={<HistoryPage />} />
+              <Route
+                path="/movements"
+                element={<HistoryPage onNotify={setNotice} />}
+              />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>

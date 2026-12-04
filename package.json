@@ -20,6 +20,7 @@
     "db:down": "docker compose down",
     "db:generate": "npm run db:generate --workspace @stockflow/api",
     "db:migrate": "npm run db:migrate --workspace @stockflow/api",
+    "db:seed": "npm run db:seed --workspace @stockflow/api",
     "typecheck": "npm run typecheck --workspace @stockflow/contracts && npm run build --workspace @stockflow/contracts && npm run typecheck --workspace @stockflow/api && npm run typecheck --workspace @stockflow/web",
     "lint": "eslint .",
     "format": "prettier --write \"apps/**/*.{ts,tsx,js,json,css,html}\" \"packages/**/*.{ts,tsx,js,json}\" \"*.{json,js,mjs,yml,yaml}\"",

@@ -1,5 +1,7 @@
 import fastifyStatic from "@fastify/static";
 import Fastify from "fastify";
+import swagger from "@fastify/swagger";
+import swaggerUi from "@fastify/swagger-ui";
 import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
 import {
   CurrencyConfigSchema,
@@ -154,8 +156,28 @@ export async function buildApp(dependencies: AppDependencies) {
     return reply.code(status).type("application/problem+json").send(problem);
   });
 
+  await app.register(swagger, {
+    openapi: {
+      info: {
+        title: "StockFlow API",
+        description: "Inventory, stock movement, and dashboard API.",
+        version: "1.0.0",
+      },
+      tags: [
+        { name: "Health", description: "Service readiness" },
+        { name: "Config", description: "Public deployment settings" },
+        { name: "Items", description: "Active inventory items" },
+        { name: "Movements", description: "Stock movement history" },
+        { name: "Dashboard", description: "Inventory summary metrics" },
+      ],
+    },
+  });
+  await app.register(swaggerUi, { routePrefix: "/docs" });
+
   const healthOptions = {
     schema: {
+      tags: ["Health"],
+      summary: "Check service and database readiness",
       response: {
         200: HealthResponseSchema,
         503: HealthUnavailableResponseSchema,
@@ -181,6 +203,8 @@ export async function buildApp(dependencies: AppDependencies) {
     "/api/v1/config",
     {
       schema: {
+        tags: ["Config"],
+        summary: "Get public deployment configuration",
         response: { 200: CurrencyConfigSchema },
       },
     },

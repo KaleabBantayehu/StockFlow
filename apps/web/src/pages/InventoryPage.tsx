@@ -38,6 +38,7 @@ import {
   statusSx,
   useCurrency,
 } from "../components/shared.js";
+import { currentDateStamp, downloadCsv, stockValue } from "../utils/csv.js";
 const queryKeys = {
   dashboard: ["dashboard"],
   items: ["items"],
@@ -94,9 +95,44 @@ export function InventoryPage({
         title="Inventory"
         subtitle="Manage active items and record stock changes."
         action={
-          <Button variant="contained" onClick={() => setFormItem(null)}>
-            Add item
-          </Button>
+          <Stack direction="row" spacing={1}>
+            <Button
+              variant="outlined"
+              disabled={!items.data?.length}
+              onClick={() => {
+                if (!items.data?.length) return;
+                downloadCsv(
+                  `stockflow-inventory-${currentDateStamp()}.csv`,
+                  [
+                    "Name",
+                    "Category",
+                    "Unit",
+                    "Quantity",
+                    "Minimum Stock",
+                    "Unit Cost",
+                    "Stock Value",
+                    "Status",
+                  ],
+                  items.data.map((item) => [
+                    item.name,
+                    item.category,
+                    item.unit,
+                    item.quantity,
+                    item.minimumStock,
+                    item.unitCost,
+                    stockValue(item.quantity, item.unitCost),
+                    item.stockStatus,
+                  ]),
+                );
+                onNotify("Inventory CSV downloaded.");
+              }}
+            >
+              Export CSV
+            </Button>
+            <Button variant="contained" onClick={() => setFormItem(null)}>
+              Add item
+            </Button>
+          </Stack>
         }
       />
       <Paper variant="outlined" sx={{ p: 2 }}>

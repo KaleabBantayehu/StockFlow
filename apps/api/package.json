@@ -10,11 +10,14 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:seed": "tsx src/seed.ts",
     "test": "vitest run",
     "test:integration": "vitest run test/inventory.integration.test.ts"
   },
   "dependencies": {
     "@fastify/static": "^11.0.0",
+    "@fastify/swagger": "^9.9.5",
+    "@fastify/swagger-ui": "^5.2.6",
     "@fastify/type-provider-typebox": "^5.0.0",
     "@stockflow/contracts": "*",
     "dotenv": "^16.6.1",

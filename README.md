@@ -11,10 +11,11 @@ cp .env.example .env
 npm install
 npm run db:up
 npm run db:migrate
+npm run db:seed
 npm run dev
 ```
 
-The web app is available at `http://127.0.0.1:5173` and the API at `http://127.0.0.1:3000`. Vite proxies `/api` requests to the API during development. Set `TEST_DATABASE_URL` in `.env` to a loopback PostgreSQL URL for the separate `stockflow_test` database, then run the PostgreSQL-backed test suite with:
+The web app is available at `http://127.0.0.1:5173` and the API at `http://127.0.0.1:3000`. Interactive API documentation is at `http://127.0.0.1:3000/docs`, with the OpenAPI JSON at `/docs/json`. Vite proxies `/api` requests to the API during development. The idempotent `npm run db:seed` command adds sample restaurant inventory only when no active inventory exists. Inventory and movement history pages can export the currently loaded data as CSV. Set `TEST_DATABASE_URL` in `.env` to a loopback PostgreSQL URL for the separate `stockflow_test` database, then run the PostgreSQL-backed test suite with:
 
 ```sh
 npm test

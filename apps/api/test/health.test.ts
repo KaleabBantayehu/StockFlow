@@ -59,4 +59,30 @@ describe("health endpoints", () => {
     expect(response.json()).toEqual({ currencyCode: "EUR" });
     await app.close();
   });
+
+  it("serves OpenAPI metadata as JSON", async () => {
+    const app = await buildApp({
+      checkDatabase: vi.fn(),
+      currencyCode: "USD",
+      logger: false,
+      db: {} as never,
+    });
+
+    const response = await app.inject({ method: "GET", url: "/docs/json" });
+    const uiResponse = await app.inject({ method: "GET", url: "/docs" });
+    const document = response.json();
+
+    expect(response.statusCode).toBe(200);
+    expect(document.openapi).toMatch(/^3\./);
+    expect(document.info).toMatchObject({
+      title: "StockFlow API",
+      version: "1.0.0",
+    });
+    expect(document.paths).toHaveProperty("/api/v1/items");
+    expect(document.paths).toHaveProperty("/api/v1/items/{id}/movements");
+    expect(document.paths).toHaveProperty("/api/v1/dashboard");
+    expect(uiResponse.statusCode).toBe(200);
+    expect(uiResponse.headers["content-type"]).toContain("text/html");
+    await app.close();
+  });
 });

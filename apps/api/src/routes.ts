@@ -46,6 +46,8 @@ export async function registerInventoryRoutes(
     "/api/v1/items",
     {
       schema: {
+        tags: ["Items"],
+        summary: "Create an inventory item",
         body: CreateItemRequestSchema,
         response: { 201: CreateItemResponseSchema, 400: errorResponse },
       },
@@ -63,6 +65,8 @@ export async function registerInventoryRoutes(
     "/api/v1/items",
     {
       schema: {
+        tags: ["Items"],
+        summary: "List and filter active inventory items",
         querystring: ListItemsQuerySchema,
         response: { 200: ItemListResponseSchema, 400: errorResponse },
       },
@@ -82,6 +86,8 @@ export async function registerInventoryRoutes(
           400: errorResponse,
           404: errorResponse,
         },
+        tags: ["Items"],
+        summary: "Get an active inventory item",
       },
     },
     async (request) => ({
@@ -93,6 +99,8 @@ export async function registerInventoryRoutes(
     "/api/v1/items/:id",
     {
       schema: {
+        tags: ["Items"],
+        summary: "Update editable inventory item fields",
         params: ItemIdParamsSchema,
         body: UpdateItemRequestSchema,
         response: {
@@ -134,6 +142,8 @@ export async function registerInventoryRoutes(
     "/api/v1/items/:id/archive",
     {
       schema: {
+        tags: ["Items"],
+        summary: "Archive an inventory item",
         params: ItemIdParamsSchema,
         response: { 400: errorResponse, 404: errorResponse },
       },
@@ -151,6 +161,8 @@ export async function registerInventoryRoutes(
     "/api/v1/items/:id/movements",
     {
       schema: {
+        tags: ["Movements"],
+        summary: "Record an IN or OUT movement",
         params: ItemIdParamsSchema,
         body: CreateMovementRequestSchema,
         response: {
@@ -171,6 +183,8 @@ export async function registerInventoryRoutes(
     "/api/v1/movements",
     {
       schema: {
+        tags: ["Movements"],
+        summary: "List full movement history",
         querystring: EmptyQuerySchema,
         response: { 200: MovementListResponseSchema },
       },
@@ -181,7 +195,11 @@ export async function registerInventoryRoutes(
   typedApp.get(
     "/api/v1/dashboard",
     {
-      schema: { response: { 200: DashboardResponseSchema } },
+      schema: {
+        tags: ["Dashboard"],
+        summary: "Get current inventory dashboard metrics",
+        response: { 200: DashboardResponseSchema },
+      },
     },
     async () => getDashboard(db),
   );

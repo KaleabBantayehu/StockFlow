@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { Paper, Stack } from "@mui/material";
+import { Button, Paper, Stack } from "@mui/material";
 import { getMovements } from "../api.js";
+import { currentDateStamp, downloadCsv } from "../utils/csv.js";
 import {
   Empty,
   ErrorNotice,
@@ -10,7 +11,11 @@ import {
   PageHeading,
 } from "../components/shared.js";
 const queryKeys = { movements: ["movements"] };
-export function HistoryPage() {
+export function HistoryPage({
+  onNotify,
+}: {
+  onNotify: (message: string) => void;
+}) {
   const movements = useQuery({
     queryKey: queryKeys.movements,
     queryFn: getMovements,
@@ -21,6 +26,30 @@ export function HistoryPage() {
       <PageHeading
         title="Movement history"
         subtitle="A complete record of stock IN and OUT activity."
+        action={
+          <Button
+            variant="outlined"
+            disabled={!movements.data?.length}
+            onClick={() => {
+              if (!movements.data?.length) return;
+              downloadCsv(
+                `stockflow-movements-${currentDateStamp()}.csv`,
+                ["Date", "Type", "Item", "Archived", "Quantity", "Reason"],
+                movements.data.map((movement) => [
+                  new Date(movement.createdAt).toISOString(),
+                  movement.type,
+                  movement.itemName,
+                  movement.itemArchived ? "Yes" : "No",
+                  movement.quantity,
+                  movement.reason,
+                ]),
+              );
+              onNotify("Movement history CSV downloaded.");
+            }}
+          >
+            Export CSV
+          </Button>
+        }
       />
       {movements.isPending ? (
         <Loading />
